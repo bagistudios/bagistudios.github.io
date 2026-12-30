@@ -16,11 +16,10 @@ concurrency:
   group: "pages"
   cancel-in-progress: false
 
+# Iki ayri is: paketle, sonra yayimla. Tek iste yayimlama adimi, bir saniye once
+# yuklenen paketi bulamayip hata verdi (30 Aralik 2026).
 jobs:
-  yayimla:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  paketle:
     runs-on: ubuntu-latest
     steps:
       - name: Depoyu al
@@ -37,6 +36,14 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
+  yayimla:
+    needs: paketle
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Yayimla
         id: deployment
         uses: actions/deploy-pages@v5
